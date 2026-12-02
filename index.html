@@ -55,17 +55,22 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .iconbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;padding:0}
 .iconbtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(7,1fr);
+  display:grid;grid-template-columns:repeat(8,1fr);
   padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;
-  color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;border-radius:10px;min-width:0}
+  color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;border-radius:10px;min-width:0;position:relative}
+nav.tabs button.hasnew::after{content:"";position:absolute;top:3px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 2px var(--surface)}
+.pay{border-top:1px dashed var(--line);padding:8px 0 2px;display:grid;gap:3px}
+.loanbar{display:block;height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin:2px 0}.loanbar span{display:block;height:100%;background:var(--accent)}
+.radios{border:0;padding:0;margin:0;display:grid;gap:8px}.radios legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;padding:0}
+.radios label{display:flex;gap:10px;align-items:center;font-size:15px}.radios input{width:auto;margin:0}
 nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
 @media (min-width:820px){
   body{padding-bottom:40px}
   nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);border:1px solid var(--line);border-radius:var(--r);max-width:760px;margin:0 auto 18px;padding:4px}
-  nav.tabs button{flex-direction:row;justify-content:center;font-size:13px;gap:6px}
+  nav.tabs button{flex-direction:row;justify-content:center;font-size:12px;gap:5px}
   nav.tabs svg{width:18px;height:18px}
 }
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -245,11 +250,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------------- text ---------------- */
 const T={
-en:{deps:"Dependants",depFather:"Father",depMother:"Mother",depHusband:"Husband",depWife:"Wife",depGuardianFather:"Guardian father",depGuardianMother:"Guardian mother",depChildren:"Children",depSiblings:"Brothers & sisters (by birth)",depInLaws:"In-laws",editDeps:"Fill dependants",depsHint:"Write the names. If there are several, put one name per line.",depsEmpty:"Not filled yet",depsFilled:"filled",depsNudge:"Please fill in your dependants (family details).",shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
+en:{ln:{title:"Loans",newLoan:"Request a loan",forQ:"I'm requesting a loan for",self:"1. Myself (my own loan)",other:"2. Another person",otherName:"Name of the other person",who:"Member requesting",amount:"Loan amount (TSh)",purpose:"Reason",mine:"Own loan",forOther:"For",statusL:"Status",
+st:{pending:"Waiting",approved:"Approved",declined:"Declined",paid:"Paid off"},approve:"Approve",decline:"Decline",editLoan:"Edit loan",
+payLoan:"Record a repayment",payFor:"For the loan of",contributed:"Amount I contributed (TSh)",distribution:"Distribution",ret:"Return",int:"Interest",payHint:"Type the amount and the Return; Interest fills itself (you can change it). Return + Interest = amount contributed.",sumErr:"Return + Interest must equal the amount contributed.",
+iContrib:"I contributed {a} for my loan of {l}",confirmed:"Confirmed",unconfirmed:"Not yet confirmed",confirmPay:"Confirm received",returned:"Returned",balance:"Balance",lent:"Lent out",outstanding:"Still owed",
+empty:"No loans yet. Tap “Request a loan” to ask for one.",noActive:"There is no approved loan to repay yet.",newIn:"New in Loans",see:"Open",
+evReq:"{n} requested a loan of {a}",evReqOther:"{n} requested a loan of {a} for {o}",evApproved:"{n}'s loan of {a} was approved",evDeclined:"{n}'s loan of {a} was declined",evPay:"{n} contributed {a} for the loan of {l} (Return {r}, Interest {i})",
+waReq:"Loan",waPay:"Loan repayment",notifOn:"Turn on phone notifications",notifHint:"Get a phone alert for new loan requests and repayments (works while the app is open or was used recently).",notifDone:"Notifications are on"},
+xl:{title:"Download Excel sheet",hint:"One file with everything: members, contributions, loans, repayments, help requests and meetings.",hintAdmin:"Leaders' copy also includes everyone's dependants (Tegemezi). Keep it private.",btn:"Download Excel (.xlsx)",busy:"Preparing…",fail:"Could not make the file. Check the internet and try again.",
+members:"Members",money:"Contributions",loans:"Loans",pays:"Repayments",reqs:"Help requests",meetings:"Meetings",deps:"Dependants",
+name:"Name",phone:"Phone",email:"Email",role:"Role",joined:"Joined",total:"Total contributed",date:"Date",member:"Member",type:"Type",amount:"Amount (TSh)",note:"Note",inL:"Contribution",outL:"Support given",
+forWhom:"For",loanAmt:"Loan (TSh)",reason:"Reason",status:"Status",returned:"Returned (TSh)",interest:"Interest (TSh)",balance:"Balance (TSh)",contributed:"Contributed (TSh)",ret:"Return (TSh)",confirmed:"Confirmed",yes:"Yes",no:"No",loanOf:"Loan of (TSh)",
+title2:"Title",detail:"Details",responses:"Responses",time:"Time",place:"Place",agenda:"Agenda",minutes:"Minutes"},
+loans:"Loans",deps:"Dependants",depFather:"Father",depMother:"Mother",depHusband:"Husband",depWife:"Wife",depGuardianFather:"Guardian father",depGuardianMother:"Guardian mother",depChildren:"Children",depSiblings:"Brothers & sisters (by birth)",depInLaws:"In-laws",editDeps:"Fill dependants",depsHint:"Write the names. If there are several, put one name per line.",depsEmpty:"Not filled yet",depsFilled:"filled",depsNudge:"Please fill in your dependants (family details).",shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
 monthStatus:"Contributions for {m}",paidL:"Contributed",notYetL:"Not yet",allPaid:"Everyone has contributed for {m}. Thank you!",
 remTitle:"Reminder: contributions for {m}",remMine:"You have no contribution recorded for {m} yet. Please contribute, and the treasurer will record it here.",remAdmin:"{n} of {t} members have no contribution recorded for {m}. Send them a reminder:",
 remMsg:"Hello {name}, this is a friendly reminder from Charity Group to make your contribution for {m}. Thank you! Come make them smile.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"No phone number",
@@ -288,7 +305,19 @@ account:"Account",signedInAs:"Signed in as",yourRole:"Your role",adminRole:"Admi
 install:"Install app",installIos:"To install: tap the Share button in Safari, then Add to Home Screen.",
 ae:{"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Create an account first.","auth/email-already-in-use":"This email already has an account. Sign in instead.","auth/weak-password":"The password must have at least 6 characters.","auth/invalid-email":"That email address doesn't look right.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Try again when you're online.","auth/missing-password":"Enter your password."}
 },
-sw:{deps:"Tegemezi",depFather:"Baba",depMother:"Mama",depHusband:"Mume",depWife:"Mke",depGuardianFather:"Baba mlezi",depGuardianMother:"Mama mlezi",depChildren:"Watoto",depSiblings:"Kaka/dada wa kuzaliwa",depInLaws:"Wakwe",editDeps:"Jaza tegemezi",depsHint:"Andika majina. Kama ni wengi, andika jina moja kila mstari.",depsEmpty:"Bado hajajaza",depsFilled:"imejazwa",depsNudge:"Tafadhali jaza tegemezi wako (taarifa za familia).",shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
+sw:{ln:{title:"Mikopo",newLoan:"Omba mkopo",forQ:"Naomba mkopo kwa ajili ya",self:"1. Wangu (mkopo wangu)",other:"2. Wa mtu mwingine",otherName:"Jina la mtu huyo",who:"Mwanachama anayeomba",amount:"Kiasi cha mkopo (TSh)",purpose:"Sababu",mine:"Mkopo wake",forOther:"Kwa ajili ya",statusL:"Hali",
+st:{pending:"Inasubiri",approved:"Umekubaliwa",declined:"Umekataliwa",paid:"Umelipwa wote"},approve:"Kubali",decline:"Kataa",editLoan:"Hariri mkopo",
+payLoan:"Weka rejesho",payFor:"Kwa mkopo wa",contributed:"Kiasi nilichochangia (TSh)",distribution:"Mgawanyo",ret:"Rejesho",int:"Riba",payHint:"Andika kiasi na Rejesho; Riba inajijaza (unaweza kuibadilisha). Rejesho + Riba = kiasi ulichochangia.",sumErr:"Rejesho + Riba lazima vilingane na kiasi kilichochangiwa.",
+iContrib:"Nimechangia {a} kwa mkopo wangu wa {l}",confirmed:"Imethibitishwa",unconfirmed:"Bado haijathibitishwa",confirmPay:"Thibitisha kupokea",returned:"Imerudishwa",balance:"Salio",lent:"Mikopo iliyotolewa",outstanding:"Bado inadaiwa",
+empty:"Hakuna mkopo bado. Gusa “Omba mkopo” kuomba.",noActive:"Hakuna mkopo uliokubaliwa wa kulipa bado.",newIn:"Mapya kwenye Mikopo",see:"Fungua",
+evReq:"{n} ameomba mkopo wa {a}",evReqOther:"{n} ameomba mkopo wa {a} kwa ajili ya {o}",evApproved:"Mkopo wa {n} wa {a} umekubaliwa",evDeclined:"Mkopo wa {n} wa {a} umekataliwa",evPay:"{n} amechangia {a} kwa mkopo wa {l} (Rejesho {r}, Riba {i})",
+waReq:"Mkopo",waPay:"Rejesho la mkopo",notifOn:"Washa arifa za simu",notifHint:"Pata arifa kwenye simu kwa maombi mapya ya mikopo na marejesho (inafanya kazi app ikiwa wazi au imetumika hivi karibuni).",notifDone:"Arifa zimewashwa"},
+xl:{title:"Pakua Excel",hint:"Faili moja lenye kila kitu: wanachama, michango, mikopo, marejesho, maombi ya msaada na vikao.",hintAdmin:"Nakala ya viongozi ina pia tegemezi wa wanachama wote. Itunze kwa siri.",btn:"Pakua Excel (.xlsx)",busy:"Inaandaa…",fail:"Imeshindikana kutengeneza faili. Angalia intaneti ujaribu tena.",
+members:"Wanachama",money:"Michango",loans:"Mikopo",pays:"Marejesho",reqs:"Maombi ya msaada",meetings:"Vikao",deps:"Tegemezi",
+name:"Jina",phone:"Simu",email:"Barua pepe",role:"Cheo",joined:"Alijiunga",total:"Jumla ya michango",date:"Tarehe",member:"Mwanachama",type:"Aina",amount:"Kiasi (TSh)",note:"Maelezo",inL:"Mchango",outL:"Msaada uliotolewa",
+forWhom:"Kwa ajili ya",loanAmt:"Mkopo (TSh)",reason:"Sababu",status:"Hali",returned:"Imerudishwa (TSh)",interest:"Riba (TSh)",balance:"Salio (TSh)",contributed:"Kilichochangiwa (TSh)",ret:"Rejesho (TSh)",confirmed:"Imethibitishwa",yes:"Ndiyo",no:"Hapana",loanOf:"Mkopo wa (TSh)",
+title2:"Kichwa",detail:"Maelezo",responses:"Majibu",time:"Saa",place:"Mahali",agenda:"Ajenda",minutes:"Kumbukumbu"},
+loans:"Mikopo",deps:"Tegemezi",depFather:"Baba",depMother:"Mama",depHusband:"Mume",depWife:"Mke",depGuardianFather:"Baba mlezi",depGuardianMother:"Mama mlezi",depChildren:"Watoto",depSiblings:"Kaka/dada wa kuzaliwa",depInLaws:"Wakwe",editDeps:"Jaza tegemezi",depsHint:"Andika majina. Kama ni wengi, andika jina moja kila mstari.",depsEmpty:"Bado hajajaza",depsFilled:"imejazwa",depsNudge:"Tafadhali jaza tegemezi wako (taarifa za familia).",shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
 monthStatus:"Michango ya {m}",paidL:"Amechangia",notYetL:"Bado",allPaid:"Kila mmoja amechangia kwa {m}. Asanteni!",
 remTitle:"Ukumbusho: michango ya {m}",remMine:"Bado hujaandikiwa mchango wa {m}. Tafadhali changia, na mweka hazina ataandika hapa.",remAdmin:"Wanachama {n} kati ya {t} hawajaandikiwa mchango wa {m}. Watumie ukumbusho:",
 remMsg:"Habari {name}, huu ni ukumbusho kutoka Charity Group kutoa mchango wako wa {m}. Asante! Njoo tuwafanye watabasamu.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"Hakuna namba ya simu",
@@ -334,17 +363,18 @@ help:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
 members:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.8.2 5 2.5 5 5.3"/>',
 meetings:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+loans:'<circle cx="9" cy="9" r="5.5"/><path d="M14.6 5.7A5.5 5.5 0 1 1 9.7 15"/><path d="M9 6.5v5M7.2 8h2.6a1 1 0 0 1 0 2H8"/>',
 reports:'<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'};
 const HEART='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>';
-const TABS=["home","money","reports","help","members","meetings","news"];
-const COLS=["members","money","requests","meetings","news"];
+const TABS=["home","money","loans","reports","help","members","meetings","news"];
+const COLS=["members","money","requests","meetings","news","loans","loanPayments"];
 const ADMIN_ROLES=["chair","secretary","treasurer"];
 
 /* ---------------- state ---------------- */
 let lang="en",tab="home",moneyFilter="",screen="loading",gateMode="signin",gateMsg="",gateErr="";
 let auth=null,db=null,me=null,myAccess=null,isOwner=false,isAdmin=false,dbReady=false;
 let unsubs=[],installEvt=null,rankMode="all",trendMember="";
-const S={members:[],money:[],requests:[],meetings:[],news:[]};
+const S={members:[],money:[],requests:[],meetings:[],news:[],loans:[],loanPayments:[],deps:{}};
 const t=()=>T[lang];
 try{const l=localStorage.getItem("cg-lang");if(l==="sw"||l==="en")lang=l;const tb=localStorage.getItem("cg-tab");if(TABS.includes(tb))tab=tb;}catch(e){}
 
@@ -383,7 +413,7 @@ function renderChrome(){
   document.body.classList.toggle("noapp",!inApp);
   $("tabs").hidden=!inApp;
   $("accountbtn").hidden=!(inApp||screen==="notmember"||screen==="verify");
-  if(inApp)$("tabs").innerHTML=TABS.map(k=>`<button type="button" data-tab="${k}" ${k===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${esc(t()[k])}</span></button>`).join("");
+  if(inApp)$("tabs").innerHTML=TABS.map(k=>`<button type="button" data-tab="${k}" class="${k==="loans"&&unseenLoans().length?"hasnew":""}" ${k===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${esc(t()[k])}</span></button>`).join("");
   const b=$("banner");
   if(inApp&&!navigator.onLine){b.textContent=t().offline;b.hidden=false}else b.hidden=true;
 }
@@ -441,13 +471,14 @@ const canEditReq=r=>isAdmin||(me&&r.createdBy===me.uid);
 /* ---- Dependants (Tegemezi): each member fills their own; admins can edit anyone's ---- */
 const DEP_FIELDS=[["father","depFather","text"],["mother","depMother","text"],["husband","depHusband","text"],["wife","depWife","text"],["children","depChildren","textarea"],["siblings","depSiblings","textarea"],["inlaws","depInLaws","textarea"],["guardianFather","depGuardianFather","text"],["guardianMother","depGuardianMother","text"]];
 const canEditDeps=m=>isAdmin||(!!myMemberId()&&myMemberId()===m.id);
-const depsCount=m=>{const d=m.dependents||{};return DEP_FIELDS.filter(([k])=>String(d[k]||"").trim()).length};
-function depsBlock(m){const L=t();const d=m.dependents||{};const n=depsCount(m);
+const depOf=m=>S.deps[m.id]||m.dependents||{};
+const depsCount=m=>{const d=depOf(m);return DEP_FIELDS.filter(([k])=>String(d[k]||"").trim()).length};
+function depsBlock(m){const L=t();const d=depOf(m);const n=depsCount(m);
   const rows=DEP_FIELDS.filter(([k])=>String(d[k]||"").trim()).map(([k,lab])=>`<dt>${esc(L[lab])}</dt><dd>${esc(d[k])}</dd>`).join("");
   return `<details class="deps"><summary>${esc(L.deps)} · ${n?`${n}/${DEP_FIELDS.length} ${esc(L.depsFilled)}`:esc(L.depsEmpty)}</summary>
   ${rows?`<dl class="deplist">${rows}</dl>`:""}
   ${canEditDeps(m)?`<div class="btns" style="margin-top:6px"><button type="button" class="btn small ghost" data-deps="${esc(m.id)}">${esc(L.editDeps)}</button></div>`:""}</details>`}
-function openDepsForm(id){const L=t();const m=S.members.find(x=>x.id===id);if(!m)return;const d=m.dependents||{};
+function openDepsForm(id){const L=t();const m=S.members.find(x=>x.id===id);if(!m||!canEditDeps(m))return;const d=depOf(m);
   formCtx={key:"deps",memberId:id};
   form.innerHTML=`<h3>${esc(L.deps)}: ${esc(m.name)}</h3><p class="hint">${esc(L.depsHint)}</p>
   ${DEP_FIELDS.map(([k,lab,type])=>{const id2="d-"+k;return `<div class="field"><label for="${id2}">${esc(L[lab])}</label>${type==="textarea"?`<textarea id="${id2}" name="${k}" rows="3">${esc(d[k]||"")}</textarea>`:`<input id="${id2}" name="${k}" type="text" autocomplete="off" value="${esc(d[k]||"")}">`}</div>`}).join("")}
@@ -477,6 +508,130 @@ function reqItem(r,open){const L=t();const resp=Array.isArray(r.responses)?r.res
   <div class="btns">${(r.status||"open")!=="closed"?`<button type="button" class="btn small" data-offer="${esc(r.id)}">${esc(L.offer)}</button>`:""}${(r.status||"open")!=="closed"?waBtn(reqText(r)):""}${canEditReq(r)?`<button type="button" class="btn small ghost" data-edit="requests:${esc(r.id)}">${esc(L.editReq)}</button>`:""}</div>
   </div></details>`}
 
+
+/* ---- Loans (Mikopo): everyone sees; members request and record repayments; leaders approve and confirm ---- */
+const loanPays=id=>S.loanPayments.filter(p=>p.loanId===id).sort((a,b)=>((a.date||"")+(a.at||"")).localeCompare((b.date||"")+(b.at||"")));
+function loanSums(l){let ret=0,int=0;for(const p of loanPays(l.id)){ret+=Number(p.ret)||0;int+=Number(p.interest)||0}const amt=Number(l.amount)||0;return{ret,int,amt,bal:Math.max(0,amt-ret)}}
+function loanStatus(l){const s=l.status||"pending";return s==="approved"&&loanSums(l).bal<=0?"paid":s}
+const canPayLoan=l=>l.status==="approved"&&(isAdmin||(!!me&&l.createdBy===me.uid)||(!!myMemberId()&&l.memberId===myMemberId()));
+const canEditLoan=l=>isAdmin||(!!me&&l.createdBy===me.uid&&(l.status||"pending")==="pending");
+const sortedLoans=()=>{const o={pending:0,approved:1,paid:2,declined:3};return [...S.loans].sort((a,b)=>(o[loanStatus(a)]-o[loanStatus(b)])||(b.date||"").localeCompare(a.date||""))};
+const loanChip=s=>`<span class="chip ${s==="pending"?"gold":s==="approved"?"":"grey"}">${esc(t().ln.st[s]||s)}</span>`;
+const letter=i=>String.fromCharCode(65+(i%26));
+const contribLine=(p,l)=>t().ln.iContrib.replace("{a}",tsh(p.amount)).replace("{l}",tsh(l.amount));
+function payLine(l,p,i){const L=t().ln;
+  return `<div class="pay"><div><b>${letter(i)})</b> ${esc(contribLine(p,l))}</div>
+  <div class="meta">${esc(L.distribution)} – ${esc(L.ret)}: <b class="num">${esc(tsh(p.ret))}</b>, ${esc(L.int)}: <b class="num">${esc(tsh(p.interest))}</b></div>
+  <div class="meta">${esc(fdate(p.date))}${p.note?" · "+esc(p.note):""} · <span class="chip ${p.confirmed?"":"grey"}">${esc(p.confirmed?L.confirmed:L.unconfirmed)}</span></div>
+  ${isAdmin?`<div class="btns">${!p.confirmed?`<button type="button" class="btn small" data-payok="${esc(p.id)}">${esc(L.confirmPay)}</button>`:""}<button type="button" class="btn small ghost" data-paydel="${esc(p.id)}">${esc(t().del)}</button></div>`:""}</div>`}
+function loanItem(l,open){const L=t().ln;const s=loanStatus(l);const sm=loanSums(l);const ps=loanPays(l.id);const pct=sm.amt?Math.min(100,sm.ret/sm.amt*100):0;const live=s==="approved"||s==="paid";
+  return `<details class="req loan" ${open?"open":""}><summary><div class="main"><div class="title">${esc(memberName(l.memberId))}</div>
+  <div class="meta">${esc(l.forWhom==="other"?`${L.forOther}: ${l.otherName||""}`:L.mine)} · ${esc(fdate(l.date))}</div></div>
+  <div style="text-align:right">${loanChip(s)}<div class="amt num" style="margin-top:4px">${esc(tsh(l.amount))}</div></div></summary>
+  <div class="reqbody">${l.purpose?`<div class="notes">${esc(l.purpose)}</div>`:""}
+  ${live?`<div class="statline" style="margin-top:0"><span><b>${esc(tsh(sm.ret))}</b>${esc(L.returned)}</span><span><b>${esc(tsh(sm.int))}</b>${esc(L.int)}</span><span><b>${esc(tsh(sm.bal))}</b>${esc(L.balance)}</span></div><span class="loanbar" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></span>`:""}
+  ${ps.map((p,i)=>payLine(l,p,i)).join("")}
+  <div class="btns">${isAdmin&&s==="pending"?`<button type="button" class="btn small" data-loanact="approved:${esc(l.id)}">${esc(L.approve)}</button><button type="button" class="btn small ghost" data-loanact="declined:${esc(l.id)}">${esc(L.decline)}</button>`:""}${canPayLoan(l)&&s!=="paid"?`<button type="button" class="btn small" data-pay="${esc(l.id)}">${esc(L.payLoan)}</button>`:""}${waBtn(loanText(l))}${canEditLoan(l)?`<button type="button" class="btn small ghost" data-loanedit="${esc(l.id)}">${esc(L.editLoan)}</button>`:""}</div></div></details>`}
+function loanText(l){const L=t().ln;const sm=loanSums(l);const s=loanStatus(l);
+  return `💰 *${L.waReq} – Charity Group*\n${(l.forWhom==="other"?L.evReqOther:L.evReq).replace("{n}",memberName(l.memberId)).replace("{a}",tsh(l.amount)).replace("{o}",l.otherName||"")}${l.purpose?`\n${L.purpose}: ${l.purpose}`:""}\n${L.statusL}: ${L.st[s]||s}${s==="approved"||s==="paid"?`\n${L.returned}: ${tsh(sm.ret)} · ${L.balance}: ${tsh(sm.bal)}`:""}\n\n${t().waOpen}: ${APP_URL}`}
+function payText(l,p){const L=t().ln;const bal=Math.max(0,loanSums(l).bal-(Number(p.ret)||0));
+  return `💵 *${L.waPay} – Charity Group*\n${memberName(l.memberId)}: ${contribLine(p,l)}\n${L.distribution} – ${L.ret}: ${tsh(p.ret)}, ${L.int}: ${tsh(p.interest)}\n${L.balance}: ${tsh(bal)}\n\n${APP_URL}`}
+function openLoanForm(id){const L=t().ln,T0=t();const l=id?S.loans.find(x=>x.id===id):null;if(id&&(!l||!canEditLoan(l)))return;
+  const mine=myMemberId();if(!S.members.length||(!isAdmin&&!mine)){toast(T0.needMembers);return}
+  const fw=l?l.forWhom||"self":"self";formCtx={key:"loan",id:l?l.id:null};delArmed=false;
+  form.innerHTML=`<h3>${esc(l?L.editLoan:L.newLoan)}</h3>
+  ${isAdmin?field({k:"memberId",type:"member",label:L.who,req:true},l?l.memberId:(mine||"")):""}
+  <fieldset class="radios"><legend>${esc(L.forQ)}</legend>
+  <label><input type="radio" name="forWhom" value="self" ${fw==="self"?"checked":""}> ${esc(L.self)}</label>
+  <label><input type="radio" name="forWhom" value="other" ${fw==="other"?"checked":""}> ${esc(L.other)}</label></fieldset>
+  <div class="field" id="othwrap" ${fw==="other"?"":"hidden"}><label for="f-otherName">${esc(L.otherName)}</label><input id="f-otherName" name="otherName" type="text" autocomplete="off" value="${esc(l?l.otherName||"":"")}"></div>
+  ${field({k:"amount",type:"number",label:L.amount,req:true},l?l.amount:"")}
+  ${field({k:"purpose",type:"textarea",label:L.purpose},l?l.purpose||"":"")}
+  ${field({k:"date",type:"date",label:T0.date,req:true},l?l.date:today())}
+  ${isAdmin&&l?field({k:"status",type:"select",label:L.statusL,opts:Object.entries(L.st).filter(([k])=>k!=="paid")},l.status||"pending"):""}
+  <div class="err" id="f-err"></div>
+  <div class="formbtns"><div>${l?`<button type="button" class="btn ghost" id="loandel">${esc(T0.del)}</button>`:""}</div><div class="btns"><button type="button" class="btn ghost" id="cancelbtn">${esc(T0.cancel)}</button><button type="submit" class="btn">${esc(T0.save)}</button></div></div>`;
+  sheet.showModal()}
+function openPayForm(loanId){const L=t().ln,T0=t();const opts=S.loans.filter(l=>canPayLoan(l)&&loanStatus(l)!=="paid");
+  if(!opts.length){toast(L.noActive);return}const sel=opts.find(l=>l.id===loanId)||opts[0];formCtx={key:"pay"};
+  form.innerHTML=`<h3>${esc(L.payLoan)}</h3>
+  <div class="field"><label for="p-loan">${esc(L.payFor)}</label><select id="p-loan" name="loanId">${opts.map(l=>`<option value="${esc(l.id)}" ${l.id===sel.id?"selected":""}>${esc(tsh(l.amount))} · ${esc(memberName(l.memberId))} · ${esc(L.balance)} ${esc(tsh(loanSums(l).bal))}</option>`).join("")}</select></div>
+  ${field({k:"amount",type:"number",label:L.contributed,req:true},"")}
+  <span class="label">${esc(L.distribution)}</span>
+  ${field({k:"ret",type:"number",label:L.ret,req:true},"")}${field({k:"interest",type:"number",label:L.int},"")}
+  <p class="hint" style="margin:0">${esc(L.payHint)}</p>
+  ${field({k:"date",type:"date",label:T0.date,req:true},today())}${field({k:"note",type:"text",label:T0.note},"")}
+  <div class="err" id="f-err"></div>
+  <div class="formbtns"><div></div><div class="btns"><button type="button" class="btn ghost" id="cancelbtn">${esc(T0.cancel)}</button><button type="submit" class="btn">${esc(T0.save)}</button></div></div>`;
+  sheet.showModal()}
+function saveLoan(fd){const L=t().ln;const fw=fd.get("forWhom")==="other"?"other":"self";const on=String(fd.get("otherName")||"").trim();
+  if(fw==="other"&&!on){$("f-err").textContent="✱ "+L.otherName;$("f-otherName").focus();return}
+  const amt=parseAmt(fd.get("amount"));if(!amt){$("f-err").textContent="✱ "+L.amount;return}
+  const data={forWhom:fw,otherName:fw==="other"?on:"",amount:amt,purpose:String(fd.get("purpose")||"").trim(),date:String(fd.get("date")||today())};
+  const now=new Date().toISOString();const id=formCtx.id;sheet.close();toast(t().saved);
+  if(id){const old=S.loans.find(x=>x.id===id)||{};const upd={...data,updatedAt:now};
+    if(isAdmin){upd.memberId=String(fd.get("memberId")||old.memberId||"");const st=String(fd.get("status")||old.status||"pending");if(st!==old.status){upd.status=st;upd.decidedAt=now;upd.decidedBy=me.uid}}
+    run(updateDoc(doc(db,"loans",id),upd))}
+  else{const nl={...data,memberId:isAdmin?String(fd.get("memberId")||myMemberId()||""):myMemberId(),status:"pending",createdBy:me.uid,createdAt:now};
+    run(setDoc(doc(collection(db,"loans")),nl));setTimeout(()=>openSharePrompt(loanText(nl)),350)}}
+function savePay(fd){const L=t().ln;const l=S.loans.find(x=>x.id===fd.get("loanId"));if(!l)return;
+  const amt=parseAmt(fd.get("amount")),ret=parseAmt(fd.get("ret"));const iv=String(fd.get("interest")||"").trim();const it=iv===""?amt-ret:parseAmt(iv);
+  if(!amt||it<0||ret+it!==amt){$("f-err").textContent=L.sumErr;return}
+  const p={loanId:l.id,memberId:l.memberId||"",amount:amt,ret,interest:it,date:String(fd.get("date")||today()),note:String(fd.get("note")||"").trim(),by:me.uid,at:new Date().toISOString(),confirmed:!!isAdmin};
+  sheet.close();toast(t().saved);run(setDoc(doc(collection(db,"loanPayments")),p));setTimeout(()=>openSharePrompt(payText(l,p)),350)}
+/* new-activity alerts: red dot on the Loans tab, a card on Home, a pop-up while the app is open, and a phone notification if allowed */
+function loanEvents(){const ev=[],byId={};
+  for(const l of S.loans){byId[l.id]=l;if(l.createdAt)ev.push({at:l.createdAt,by:l.createdBy,type:"req",l});if(l.decidedAt&&(l.status==="approved"||l.status==="declined"))ev.push({at:l.decidedAt,by:l.decidedBy,type:l.status,l})}
+  for(const p of S.loanPayments){const l=byId[p.loanId];if(l&&p.at)ev.push({at:p.at,by:p.by,type:"pay",l,p})}
+  return ev.sort((a,b)=>b.at.localeCompare(a.at))}
+function evText(e){const L=t().ln;const n=memberName(e.l.memberId),a=tsh(e.l.amount);
+  if(e.type==="req")return (e.l.forWhom==="other"?L.evReqOther:L.evReq).replace("{n}",n).replace("{a}",a).replace("{o}",e.l.otherName||"");
+  if(e.type==="pay")return L.evPay.replace("{n}",n).replace("{a}",tsh(e.p.amount)).replace("{l}",a).replace("{r}",tsh(e.p.ret)).replace("{i}",tsh(e.p.interest));
+  return (e.type==="approved"?L.evApproved:L.evDeclined).replace("{n}",n).replace("{a}",a)}
+let loansSeen="";try{loansSeen=localStorage.getItem("cg-loans-seen")||""}catch(_){}
+const unseenLoans=()=>screen==="app"?loanEvents().filter(e=>e.at>loansSeen&&(!me||e.by!==me.uid)):[];
+function markLoansSeen(){const ev=loanEvents();if(ev.length&&ev[0].at>loansSeen){loansSeen=ev[0].at;try{localStorage.setItem("cg-loans-seen",loansSeen)}catch(_){}}}
+function loansNotice(){const L=t().ln;const u=unseenLoans();if(!u.length)return"";
+  return `<div class="nudge"><div><b>🔔 ${esc(L.newIn)} (${u.length})</b>${u.slice(0,3).map(e=>`<div class="meta">${esc(evText(e))}</div>`).join("")}</div><button type="button" class="btn small" data-gotab="loans">${esc(L.see)}</button></div>`}
+let loanNotifAt=null;const loanLoaded=new Set();
+function checkLoanNotify(c){loanLoaded.add(c);if(loanLoaded.size<2)return;const ev=loanEvents();const top=ev.length?ev[0].at:"";
+  if(loanNotifAt===null){loanNotifAt=top;return}
+  const fresh=ev.filter(e=>e.at>loanNotifAt&&me&&e.by!==me.uid);if(top>loanNotifAt)loanNotifAt=top;
+  if(fresh.length){const msg=evText(fresh[0]);toast("🔔 "+msg);sysNotify(msg)}}
+function sysNotify(body){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const o={body,icon:"icon-192.png",badge:"icon-192.png",tag:"cg-loans"},ttl="Charity Group – "+t().ln.title;
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(ttl,o):new Notification(ttl,o)).catch(()=>{});else new Notification(ttl,o)}catch(_){}}
+async function enableNotif(){try{const p=await Notification.requestPermission();if(p==="granted"){toast(t().ln.notifDone);sysNotify(t().ln.notifDone)}}catch(_){}renderApp()}
+function notifBox(){const L=t().ln;if(!("Notification" in window)||Notification.permission!=="default")return"";
+  return `<div class="nudge"><span>${esc(L.notifHint)}</span><button type="button" class="btn small" data-notif="1">${esc(L.notifOn)}</button></div>`}
+function renderLoans(){const L=t().ln;const ls=sortedLoans();let lent=0,ret=0,int=0,bal=0;
+  for(const l of S.loans){const s=loanStatus(l);if(s==="approved"||s==="paid"){const sm=loanSums(l);lent+=sm.amt;ret+=sm.ret;int+=sm.int;bal+=sm.bal}}
+  const canPayAny=S.loans.some(l=>canPayLoan(l)&&loanStatus(l)!=="paid");markLoansSeen();
+  return `<div class="sechead"><h2>${esc(L.title)}</h2><div class="btns">${addBtn("loan",L.newLoan)}${canPayAny?addBtn("pay",L.payLoan,"ghost"):""}</div></div>
+  ${notifBox()}
+  ${lent?`<div class="panel"><div class="statline" style="margin-top:0"><span><b>${esc(tsh(lent))}</b>${esc(L.lent)}</span><span><b>${esc(tsh(ret))}</b>${esc(L.returned)}</span><span><b>${esc(tsh(int))}</b>${esc(L.int)}</span><span><b>${esc(tsh(bal))}</b>${esc(L.outstanding)}</span></div></div>`:""}
+  <div class="panel">${ls.length?`<div class="list">${ls.map(l=>loanItem(l,["pending","approved"].includes(loanStatus(l)))).join("")}</div>`:empty(esc(L.empty))}</div>
+  ${xlPanel()}`}
+/* ---- Excel download (built on the phone; the leaders' copy includes Tegemezi) ---- */
+function xlPanel(){const X=t().xl;return `<div class="panel"><span class="label">${esc(X.title)}</span><p class="meta" style="margin:6px 0">${esc(X.hint)}${isAdmin?" "+esc(X.hintAdmin):""}</p><button type="button" class="btn" data-xl="1">⬇ ${esc(X.btn)}</button></div>`}
+let xlLib=null;
+function loadXL(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xlLib)return xlLib;
+  xlLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlLib=null;no()};document.head.appendChild(s)});return xlLib}
+async function downloadXL(btn){const X=t().xl,L=t();const old=btn.textContent;btn.disabled=true;btn.textContent=X.busy;
+  try{const XL=await loadXL();const wb=XL.utils.book_new();
+    const add=(name,rows)=>{const ws=XL.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((_,i)=>({wch:Math.min(45,Math.max(10,...rows.map(r=>String(r[i]??"").length+2)))}));XL.utils.book_append_sheet(wb,ws,name.slice(0,31))};
+    const nm=id=>memberName(id),ms=sortedMembers();
+    add(X.members,[[X.name,X.phone,...(isAdmin?[X.email]:[]),X.role,X.joined,X.total],...ms.map(m=>[m.name||"",m.phone||"",...(isAdmin?[m.email||""]:[]),L.roles[m.role]||m.role||"",m.joined||"",memberTotals(m.id).all])]);
+    add(X.money,[[X.date,X.member,X.type,X.amount,X.note],...[...S.money].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(r=>[r.date||"",nm(r.memberId),r.kind==="out"?X.outL:X.inL,Number(r.amount)||0,r.note||""])]);
+    add(X.loans,[[X.date,X.member,X.forWhom,X.loanAmt,X.reason,X.status,X.returned,X.interest,X.balance],...sortedLoans().map(l=>{const sm=loanSums(l);return [l.date||"",nm(l.memberId),l.forWhom==="other"?(l.otherName||""):L.ln.mine,sm.amt,l.purpose||"",L.ln.st[loanStatus(l)]||"",sm.ret,sm.int,sm.bal]})]);
+    const lById=Object.fromEntries(S.loans.map(l=>[l.id,l]));
+    add(X.pays,[[X.date,X.member,X.loanOf,X.contributed,X.ret,X.interest,X.confirmed,X.note],...[...S.loanPayments].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(p=>{const l=lById[p.loanId]||{};return [p.date||"",nm(l.memberId||p.memberId),Number(l.amount)||0,Number(p.amount)||0,Number(p.ret)||0,Number(p.interest)||0,p.confirmed?X.yes:X.no,p.note||""]})]);
+    add(X.reqs,[[X.date,X.member,X.title2,X.detail,X.amount,X.status,X.responses],...sortedReqs().map(r=>[r.date||"",nm(r.memberId),r.title||"",r.detail||"",Number(r.amount)||"",L.st[r.status||"open"]||"",(r.responses||[]).map(x=>nm(x.memberId)+": "+(x.text||"")).join(" | ")])]);
+    add(X.meetings,[[X.date,X.time,X.place,X.agenda,X.minutes],...[...S.meetings].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(m=>[m.date||"",m.time||"",m.place||"",m.agenda||"",m.notes||""])]);
+    const dm=ms.filter(m=>isAdmin||m.id===myMemberId());
+    if(dm.length)add(X.deps,[[X.member,...DEP_FIELDS.map(([,lab])=>L[lab])],...dm.map(m=>{const d=depOf(m);return [m.name||"",...DEP_FIELDS.map(([k])=>d[k]||"")]})]);
+    XL.writeFile(wb,`Charity-Group-${today()}.xlsx`)}
+  catch(e){toast(X.fail)}btn.disabled=false;btn.textContent=old}
 
 /* ---------------- reports ---------------- */
 const monthKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -540,11 +695,12 @@ function renderReports(){const L=t();if(!dbReady)return `<div class="panel">${em
   <div class="panel"><span class="label">${esc(L.memberTrend)}</span>
   ${S.members.length?`<div class="filter" style="margin-top:6px"><label class="label" for="trendsel">${esc(L.member)}</label><select id="trendsel">${sortedMembers().map(m=>`<option value="${esc(m.id)}" ${m.id===trendMember?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>
   <div class="statline"><span><b>${esc(tsh(tot))}</b>${esc(L.total12)}</span><span><b>${esc(tsh(tot/12))}</b>${esc(L.avgMonth)}</span><span><b>${paidM} / 12</b>${esc(L.monthsPaid)}</span></div>
-  <div class="meta" style="margin-top:8px">${esc(L.last12)}</div>${monthBars(mm)}`:empty(L.emptyMembers)}</div>`}
+  <div class="meta" style="margin-top:8px">${esc(L.last12)}</div>${monthBars(mm)}`:empty(L.emptyMembers)}</div>
+  ${xlPanel()}`}
 
 function renderApp(){const v=$("view");const L=t();let h="";
   if(tab==="home"){const nm=upcomingMeetings()[0];const reqs=sortedReqs().filter(r=>(r.status||"open")==="open").slice(0,3);const nw=sortedNews().slice(0,3);
-    h=`${reminderCard()}${depsNudge()}${fundCard(totals())}
+    h=`${reminderCard()}${loansNotice()}${depsNudge()}${fundCard(totals())}
     <div class="btns">${isAdmin?addBtn("money-in",L.recordIn):""}${addBtn("req",L.newReq,isAdmin?"ghost":"")}</div>
     <div class="two"><div class="panel"><span class="label">${esc(L.nextMeeting)}</span>${nm?`<div class="list">${meetingItem(nm)}</div>`:empty(esc(L.noMeeting))}</div>
     <div class="panel"><span class="label">${esc(L.openReq)}</span>${reqs.length?`<div class="list">${reqs.map(r=>reqItem(r,false)).join("")}</div>`:empty(L.emptyReq)}</div></div>
@@ -560,6 +716,7 @@ function renderApp(){const v=$("view");const L=t();let h="";
     :`<div class="panel">${empty(L.emptyMoney)}</div>`}`;
   }
   if(tab==="reports"){h=renderReports()}
+  if(tab==="loans"){h=renderLoans()}
   if(tab==="help"){const rs=sortedReqs();
     h=`<div class="sechead"><h2>${esc(L.help)}</h2>${addBtn("req",L.newReq)}</div>
     <div class="panel">${rs.length?`<div class="list">${rs.map(r=>reqItem(r,(r.status||"open")==="open")).join("")}</div>`:empty(L.emptyReq)}</div>`;
@@ -571,7 +728,7 @@ function renderApp(){const v=$("view");const L=t();let h="";
       ${m.phone?`<div class="meta"><span class="sel num">${esc(m.phone)}</span> <button type="button" class="copy" data-copy="${esc(m.phone)}">${esc(L.copy)}</button></div>`:""}
       ${isAdmin&&m.email?`<div class="meta">${esc(m.email)}</div>`:""}
       ${m.joined?`<div class="meta">${esc(L.joined)} ${esc(fdate(m.joined))}</div>`:""}</div>
-      <div style="text-align:right"><div class="amt in">${esc(tsh(mt.all))}</div><div class="meta">${esc(L.yearTotal)}: <span class="num">${esc(tsh(mt.yr))}</span></div></div>${depsBlock(m)}</div>`}).join("")}</div>`:empty(L.emptyMembers)}</div>`;
+      <div style="text-align:right"><div class="amt in">${esc(tsh(mt.all))}</div><div class="meta">${esc(L.yearTotal)}: <span class="num">${esc(tsh(mt.yr))}</span></div></div>${canEditDeps(m)?depsBlock(m):""}</div>`}).join("")}</div>`:empty(L.emptyMembers)}</div>`;
   }
   if(tab==="meetings"){const up=upcomingMeetings(),pa=pastMeetings();
     h=`<div class="sechead"><h2>${esc(L.meetings)}</h2>${isAdmin?addBtn("meeting",L.newMeeting):""}</div>
@@ -583,6 +740,7 @@ function renderApp(){const v=$("view");const L=t();let h="";
     <div class="panel">${ns.length?`<div class="list">${ns.map(newsItem).join("")}</div>`:empty(L.emptyNews)}</div>`;
   }
   v.innerHTML=h;
+  const lt=document.querySelector('#tabs [data-tab="loans"]');if(lt)lt.classList.toggle("hasnew",unseenLoans().length>0);
 }
 function render(){renderChrome();if(screen==="app")renderApp();else renderGate()}
 
@@ -627,8 +785,10 @@ function run(p){p.then(()=>{}).catch(writeErr)}
 form.addEventListener("submit",ev=>{ev.preventDefault();if(!db||!formCtx)return;const fd=new FormData(form);
   // simple required-field check
   for(const el of form.querySelectorAll("[required]")){if(!String(el.value||"").trim()){el.focus();$("f-err").textContent="✱ "+(el.labels&&el.labels[0]?el.labels[0].textContent:"");return}}
+  if(formCtx.key==="loan"){saveLoan(fd);return}
+  if(formCtx.key==="pay"){savePay(fd);return}
   if(formCtx.key==="deps"){const dep={};for(const [k] of DEP_FIELDS)dep[k]=String(fd.get(k)??"").trim();
-    sheet.close();toast(t().saved);run(updateDoc(doc(db,"members",formCtx.memberId),{dependents:dep,updatedAt:new Date().toISOString()}));return}
+    const mid=formCtx.memberId;sheet.close();toast(t().saved);run(setDoc(doc(db,"dependents",mid),{...dep,memberId:mid,updatedAt:new Date().toISOString()}));return}
   if(formCtx.key==="offer"){const r=S.requests.find(x=>x.id===formCtx.reqId);if(!r)return;
     const resp=[...(Array.isArray(r.responses)?r.responses:[]),{memberId:String(fd.get("memberId")||myMemberId()||""),text:String(fd.get("text")||"").trim(),date:today(),by:me.uid}];
     sheet.close();toast(t().saved);run(updateDoc(doc(db,"requests",r.id),{responses:resp}));return}
@@ -651,10 +811,16 @@ async function syncAccess(memberId,oldEmail,data){
   if(oe&&oe!==ne)await deleteDoc(doc(db,"access",oe));
   if(ne)await setDoc(doc(db,"access",ne),{memberId,admin:ADMIN_ROLES.includes(data.role),name:data.name||""});
 }
+form.addEventListener("change",ev=>{if(ev.target.name==="forWhom"){const w=$("othwrap");if(w){w.hidden=ev.target.value!=="other";if(!w.hidden)$("f-otherName").focus()}}});
+form.addEventListener("input",ev=>{if(!formCtx||formCtx.key!=="pay"||!["f-amount","f-ret"].includes(ev.target.id))return;
+  const a=parseAmt($("f-amount").value),r=parseAmt($("f-ret").value),fi=$("f-interest");if(!$("f-amount").value.trim())return;
+  const v=Math.max(0,a-r);fi.value=fmtN(v);const pv=fi.parentNode.querySelector("[data-money-preview]");if(pv)pv.textContent=tsh(v)});
 form.addEventListener("input",ev=>{const el=ev.target;if(!el.hasAttribute||!el.hasAttribute("data-money"))return;const pv=el.parentNode.querySelector("[data-money-preview]");if(pv)pv.textContent=el.value.trim()?tsh(parseAmt(el.value)):""});
 form.addEventListener("click",ev=>{const L=t();
   if(ev.target.closest("a.wa")){setTimeout(()=>sheet.close(),100);return}
   if(ev.target.id==="cancelbtn"){sheet.close();return}
+  if(ev.target.id==="loandel"){if(!delArmed){delArmed=true;ev.target.textContent=L.delSure;ev.target.className="btn danger";return}
+    const id=formCtx.id;sheet.close();toast(L.deleted);run(deleteDoc(doc(db,"loans",id)).then(()=>isAdmin?Promise.all(S.loanPayments.filter(p=>p.loanId===id).map(p=>deleteDoc(doc(db,"loanPayments",p.id)))):null));return}
   if(ev.target.id==="delbtn"){if(!delArmed){delArmed=true;ev.target.textContent=L.delSure;ev.target.className="btn danger";return}
     const{spec,doc:old}=formCtx;sheet.close();toast(L.deleted);
     run(deleteDoc(doc(db,spec.col,old.id)).then(()=>spec.col==="members"&&old.email?deleteDoc(doc(db,"access",lower(old.email))):null))}});
@@ -679,7 +845,18 @@ $("lang-en").onclick=()=>setLang("en");
 $("lang-sw").onclick=()=>setLang("sw");
 $("accountbtn").onclick=openAccount;
 function activate(el){
+  if(el.dataset.act==="loan"){openLoanForm();return true}
+  if(el.dataset.act==="pay"){openPayForm();return true}
   if(el.dataset.act){openForm(el.dataset.act);return true}
+  if(el.dataset.pay!==undefined){openPayForm(el.dataset.pay);return true}
+  if(el.dataset.loanedit){openLoanForm(el.dataset.loanedit);return true}
+  if(el.dataset.loanact){const[st,id]=el.dataset.loanact.split(":");toast(t().saved);run(updateDoc(doc(db,"loans",id),{status:st,decidedAt:new Date().toISOString(),decidedBy:me.uid}));return true}
+  if(el.dataset.payok){toast(t().saved);run(updateDoc(doc(db,"loanPayments",el.dataset.payok),{confirmed:true,confirmedBy:me.uid}));return true}
+  if(el.dataset.paydel){if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent=t().delSure;el.className="btn small danger";return true}
+    toast(t().deleted);run(deleteDoc(doc(db,"loanPayments",el.dataset.paydel)));return true}
+  if(el.dataset.gotab){tab=el.dataset.gotab;try{localStorage.setItem("cg-tab",tab)}catch(_){}render();window.scrollTo({top:0});return true}
+  if(el.dataset.notif){enableNotif();return true}
+  if(el.dataset.xl){downloadXL(el);return true}
   if(el.dataset.offer){openOffer(el.dataset.offer);return true}
   if(el.dataset.deps){openDepsForm(el.dataset.deps);return true}
   if(el.dataset.copy!==undefined){const txt=el.dataset.copy;try{navigator.clipboard.writeText(txt).then(()=>toast(t().copied),()=>{})}catch(_){}return true}
@@ -688,7 +865,7 @@ function activate(el){
   return false}
 $("view").addEventListener("click",async e=>{
   if(e.target.closest("a.wa"))return;
-  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit]");if(el&&activate(el)){e.preventDefault();return}
+  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit],[data-pay],[data-loanedit],[data-loanact],[data-payok],[data-paydel],[data-gotab],[data-notif],[data-xl]");if(el&&activate(el)){e.preventDefault();return}
   const id=e.target.id;const L=t();
   if(id==="a-switch"){gateMode=gateMode==="signin"?"signup":"signin";gateErr="";gateMsg="";render()}
   if(id==="a-forgot"){const em=lower($("a-email").value);if(!em){$("a-err").textContent=L.ae["auth/invalid-email"];return}
@@ -718,7 +895,19 @@ let rsT;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
 
 /* ---------------- data ---------------- */
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];for(const c of COLS)S[c]=[];dbReady=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];stopDeps();for(const c of COLS)S[c]=[];S.deps={};loanLoaded.clear();loanNotifAt=null;dbReady=false}
+/* Dependants live in their own collection: leaders read all, a member reads only their own (enforced by the database rules) */
+let depsUnsub=null,depsLoaded=false;const migrated=new Set();
+function stopDeps(){if(depsUnsub){try{depsUnsub()}catch(_){}}depsUnsub=null}
+function subDeps(){stopDeps();S.deps={};depsLoaded=false;
+  const strip=d=>{const o={};for(const [k] of DEP_FIELDS)o[k]=d[k]||"";return o};
+  if(isAdmin){depsUnsub=onSnapshot(collection(db,"dependents"),snap=>{const o={};snap.docs.forEach(x=>o[x.id]=strip(x.data()));S.deps=o;depsLoaded=true;migrateDeps();if(screen==="app")renderApp()},()=>{})}
+  else{const id=myMemberId();if(!id)return;depsUnsub=onSnapshot(doc(db,"dependents",id),s=>{S.deps=s.exists()?{[id]:strip(s.data())}:{};if(screen==="app")renderApp()},()=>{})}}
+// one-time move of dependants saved in the old place (inside the member record, readable by all) into the private collection
+function migrateDeps(){if(!isAdmin||!depsLoaded)return;for(const m of S.members){if(!m.dependents||migrated.has(m.id))continue;migrated.add(m.id);
+  const src=S.deps[m.id]?null:m.dependents;const now=new Date().toISOString();
+  const p=src?setDoc(doc(db,"dependents",m.id),{...Object.fromEntries(DEP_FIELDS.map(([k])=>[k,String(src[k]||"")])),memberId:m.id,updatedAt:now}):Promise.resolve();
+  p.then(()=>updateDoc(doc(db,"members",m.id),{dependents:deleteField()})).catch(()=>migrated.delete(m.id))}}
 async function enter(){
   me=auth.currentUser;if(!me){screen="signin";render();return}
   if(!me.emailVerified){screen="verify";render();return}
@@ -730,11 +919,12 @@ async function enter(){
   screen="app";startData();render();
 }
 function startData(){stopData();const loaded=new Set();
-  for(const c of COLS){unsubs.push(onSnapshot(collection(db,c),snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));loaded.add(c);if(loaded.size===COLS.length)dbReady=true;if(screen==="app")renderApp()},
+  for(const c of COLS){unsubs.push(onSnapshot(collection(db,c),snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));if(c==="members")migrateDeps();if(c==="loans"||c==="loanPayments")checkLoanNotify(c);loaded.add(c);if(loaded.size===COLS.length)dbReady=true;if(screen==="app")renderApp()},
     err=>{loaded.add(c);if(loaded.size===COLS.length)dbReady=true;if(err&&err.code==="permission-denied"&&c==="members"){stopData();screen="notmember";render()}}))}
+  subDeps();
   // keep my own access (role) up to date
   unsubs.push(onSnapshot(doc(db,"access",lower(me.email)),s=>{myAccess=s.exists()?s.data():null;const was=isAdmin;isAdmin=isOwner||!!(myAccess&&myAccess.admin);
-    if(!isOwner&&!myAccess){stopData();screen="notmember";render();return}if(was!==isAdmin&&screen==="app")render()},()=>{}));
+    if(!isOwner&&!myAccess){stopData();screen="notmember";render();return}if(was!==isAdmin){subDeps();if(screen==="app")render()}},()=>{}));
 }
 
 function boot(){
