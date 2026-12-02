@@ -116,6 +116,16 @@ section.view{display:flex;flex-direction:column;gap:16px;padding-bottom:12px}
 .cal .d{font-family:var(--f-display);font-weight:800;font-size:22px;padding:2px 0 4px}
 .notes{white-space:pre-wrap;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
 details.req{border-top:1px solid var(--line);padding:10px 0}
+.mrow{flex-wrap:wrap}
+details.deps{flex-basis:100%;margin-top:2px}
+details.deps summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.deps summary::-webkit-details-marker{display:none}
+details.deps summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:2px;transition:transform .15s}
+details.deps[open] summary::before{transform:rotate(45deg)}
+.deplist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 4px;font-size:14px}
+.deplist dt{color:var(--muted);font-weight:600}
+.deplist dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nudge{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 details.req:first-child{border-top:0}
 details.req summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 details.req summary::-webkit-details-marker{display:none}
@@ -239,7 +249,7 @@ import { initializeFirestore, getFirestore, persistentLocalCache, persistentMult
 
 /* ---------------- text ---------------- */
 const T={
-en:{shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
+en:{deps:"Dependants",depFather:"Father",depMother:"Mother",depHusband:"Husband",depWife:"Wife",depGuardianFather:"Guardian father",depGuardianMother:"Guardian mother",depChildren:"Children",depSiblings:"Brothers & sisters (by birth)",depInLaws:"In-laws",editDeps:"Fill dependants",depsHint:"Write the names. If there are several, put one name per line.",depsEmpty:"Not filled yet",depsFilled:"filled",depsNudge:"Please fill in your dependants (family details).",shareWA:"Share on WhatsApp",sharePrompt:"Saved. Let the group know on WhatsApp?",shareHint:"WhatsApp opens. Choose the Charity Group chat and tap Send.",notNow:"Not now",waReq:"Help request",waFor:"For",waAmount:"Amount needed",waOpen:"Open the app to respond",waMeeting:"Meeting",waPlace:"Place",waNews:"Announcement",reports:"Reports",yearly:"Yearly trend since we started",collectedL:"Collected",givenL:"Support given",yearEnd:"Balance at year end",year:"Year",topTitle:"Who contributes most",allTime:"All time",thisYearS:"This year",memberTrend:"Contribution trend per member",last12:"Last 12 months",total12:"Total, 12 months",avgMonth:"Monthly average",monthsPaid:"Months contributed",noMoney:"Charts appear here once contributions are recorded in Money.",
 monthStatus:"Contributions for {m}",paidL:"Contributed",notYetL:"Not yet",allPaid:"Everyone has contributed for {m}. Thank you!",
 remTitle:"Reminder: contributions for {m}",remMine:"You have no contribution recorded for {m} yet. Please contribute, and the treasurer will record it here.",remAdmin:"{n} of {t} members have no contribution recorded for {m}. Send them a reminder:",
 remMsg:"Hello {name}, this is a friendly reminder from Charity Group to make your contribution for {m}. Thank you! Come make them smile.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"No phone number",
@@ -278,7 +288,7 @@ account:"Account",signedInAs:"Signed in as",yourRole:"Your role",adminRole:"Admi
 install:"Install app",installIos:"To install: tap the Share button in Safari, then Add to Home Screen.",
 ae:{"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Create an account first.","auth/email-already-in-use":"This email already has an account. Sign in instead.","auth/weak-password":"The password must have at least 6 characters.","auth/invalid-email":"That email address doesn't look right.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Try again when you're online.","auth/missing-password":"Enter your password."}
 },
-sw:{shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
+sw:{deps:"Tegemezi",depFather:"Baba",depMother:"Mama",depHusband:"Mume",depWife:"Mke",depGuardianFather:"Baba mlezi",depGuardianMother:"Mama mlezi",depChildren:"Watoto",depSiblings:"Kaka/dada wa kuzaliwa",depInLaws:"Wakwe",editDeps:"Jaza tegemezi",depsHint:"Andika majina. Kama ni wengi, andika jina moja kila mstari.",depsEmpty:"Bado hajajaza",depsFilled:"imejazwa",depsNudge:"Tafadhali jaza tegemezi wako (taarifa za familia).",shareWA:"Shiriki WhatsApp",sharePrompt:"Imehifadhiwa. Wajulishe kikundi kwenye WhatsApp?",shareHint:"WhatsApp itafunguka. Chagua kikundi cha Charity Group kisha bonyeza Tuma.",notNow:"Sio sasa",waReq:"Ombi la msaada",waFor:"Kwa",waAmount:"Kiasi kinachohitajika",waOpen:"Fungua programu kujibu",waMeeting:"Kikao",waPlace:"Mahali",waNews:"Tangazo",reports:"Ripoti",yearly:"Mwenendo wa kila mwaka tangu tuanze",collectedL:"Michango",givenL:"Msaada uliotolewa",yearEnd:"Salio mwisho wa mwaka",year:"Mwaka",topTitle:"Nani anachangia zaidi",allTime:"Tangu mwanzo",thisYearS:"Mwaka huu",memberTrend:"Mwenendo wa michango kwa kila mwanachama",last12:"Miezi 12 iliyopita",total12:"Jumla, miezi 12",avgMonth:"Wastani kwa mwezi",monthsPaid:"Miezi aliyochangia",noMoney:"Chati zitaonekana hapa michango ikishaandikwa kwenye Fedha.",
 monthStatus:"Michango ya {m}",paidL:"Amechangia",notYetL:"Bado",allPaid:"Kila mmoja amechangia kwa {m}. Asanteni!",
 remTitle:"Ukumbusho: michango ya {m}",remMine:"Bado hujaandikiwa mchango wa {m}. Tafadhali changia, na mweka hazina ataandika hapa.",remAdmin:"Wanachama {n} kati ya {t} hawajaandikiwa mchango wa {m}. Watumie ukumbusho:",
 remMsg:"Habari {name}, huu ni ukumbusho kutoka Charity Group kutoa mchango wako wa {m}. Asante! Njoo tuwafanye watabasamu.",whatsapp:"WhatsApp",sms:"SMS",noPhone:"Hakuna namba ya simu",
@@ -428,6 +438,24 @@ const pastMeetings=()=>S.meetings.filter(m=>(m.date||"")<today()).sort((a,b)=>(b
 const sortedNews=()=>[...S.news].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.date||"").localeCompare(a.date||""));
 const sortedReqs=()=>[...S.requests].sort((a,b)=>((a.status||"open")==="open"?0:1)-((b.status||"open")==="open"?0:1)||(b.date||"").localeCompare(a.date||""));
 const canEditReq=r=>isAdmin||(me&&r.createdBy===me.uid);
+/* ---- Dependants (Tegemezi): each member fills their own; admins can edit anyone's ---- */
+const DEP_FIELDS=[["father","depFather","text"],["mother","depMother","text"],["husband","depHusband","text"],["wife","depWife","text"],["children","depChildren","textarea"],["siblings","depSiblings","textarea"],["inlaws","depInLaws","textarea"],["guardianFather","depGuardianFather","text"],["guardianMother","depGuardianMother","text"]];
+const canEditDeps=m=>isAdmin||(!!myMemberId()&&myMemberId()===m.id);
+const depsCount=m=>{const d=m.dependents||{};return DEP_FIELDS.filter(([k])=>String(d[k]||"").trim()).length};
+function depsBlock(m){const L=t();const d=m.dependents||{};const n=depsCount(m);
+  const rows=DEP_FIELDS.filter(([k])=>String(d[k]||"").trim()).map(([k,lab])=>`<dt>${esc(L[lab])}</dt><dd>${esc(d[k])}</dd>`).join("");
+  return `<details class="deps"><summary>${esc(L.deps)} · ${n?`${n}/${DEP_FIELDS.length} ${esc(L.depsFilled)}`:esc(L.depsEmpty)}</summary>
+  ${rows?`<dl class="deplist">${rows}</dl>`:""}
+  ${canEditDeps(m)?`<div class="btns" style="margin-top:6px"><button type="button" class="btn small ghost" data-deps="${esc(m.id)}">${esc(L.editDeps)}</button></div>`:""}</details>`}
+function openDepsForm(id){const L=t();const m=S.members.find(x=>x.id===id);if(!m)return;const d=m.dependents||{};
+  formCtx={key:"deps",memberId:id};
+  form.innerHTML=`<h3>${esc(L.deps)}: ${esc(m.name)}</h3><p class="hint">${esc(L.depsHint)}</p>
+  ${DEP_FIELDS.map(([k,lab,type])=>{const id2="d-"+k;return `<div class="field"><label for="${id2}">${esc(L[lab])}</label>${type==="textarea"?`<textarea id="${id2}" name="${k}" rows="3">${esc(d[k]||"")}</textarea>`:`<input id="${id2}" name="${k}" type="text" autocomplete="off" value="${esc(d[k]||"")}">`}</div>`}).join("")}
+  <div class="err" id="f-err"></div>
+  <div class="formbtns"><div></div><div class="btns"><button type="button" class="btn ghost" id="cancelbtn">${esc(L.cancel)}</button><button type="submit" class="btn">${esc(L.save)}</button></div></div>`;
+  sheet.showModal()}
+function depsNudge(){const L=t();const id=myMemberId();if(!id||!dbReady)return"";const m=S.members.find(x=>x.id===id);if(!m||depsCount(m))return"";
+  return `<div class="nudge"><span>${esc(L.depsNudge)}</span><button type="button" class="btn small" data-deps="${esc(id)}">${esc(L.editDeps)}</button></div>`}
 /* ---- WhatsApp sharing (opens WhatsApp with a ready message; the person picks the group and taps Send) ---- */
 const APP_URL=location.origin+location.pathname.replace(/index\.html$/,"");
 const WA_ICO='<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>';
@@ -516,7 +544,7 @@ function renderReports(){const L=t();if(!dbReady)return `<div class="panel">${em
 
 function renderApp(){const v=$("view");const L=t();let h="";
   if(tab==="home"){const nm=upcomingMeetings()[0];const reqs=sortedReqs().filter(r=>(r.status||"open")==="open").slice(0,3);const nw=sortedNews().slice(0,3);
-    h=`${reminderCard()}${fundCard(totals())}
+    h=`${reminderCard()}${depsNudge()}${fundCard(totals())}
     <div class="btns">${isAdmin?addBtn("money-in",L.recordIn):""}${addBtn("req",L.newReq,isAdmin?"ghost":"")}</div>
     <div class="two"><div class="panel"><span class="label">${esc(L.nextMeeting)}</span>${nm?`<div class="list">${meetingItem(nm)}</div>`:empty(esc(L.noMeeting))}</div>
     <div class="panel"><span class="label">${esc(L.openReq)}</span>${reqs.length?`<div class="list">${reqs.map(r=>reqItem(r,false)).join("")}</div>`:empty(L.emptyReq)}</div></div>
@@ -538,12 +566,12 @@ function renderApp(){const v=$("view");const L=t();let h="";
   }
   if(tab==="members"){const ms=sortedMembers();
     h=`<div class="sechead"><h2>${esc(L.members)} <span class="label num">${ms.length}</span></h2>${isAdmin?addBtn("member",L.addMember):""}</div>
-    <div class="panel">${ms.length?`<div class="list">${ms.map(m=>{const mt=memberTotals(m.id);return `<div class="row"><div class="main">
+    <div class="panel">${ms.length?`<div class="list">${ms.map(m=>{const mt=memberTotals(m.id);return `<div class="row mrow"><div class="main">
       <div class="title ${isAdmin?"clickable":""}" ${editAttrs("members",m.id,isAdmin)}>${esc(m.name)} ${m.role&&m.role!=="member"?`<span class="chip">${esc(L.roles[m.role]||m.role)}</span>`:""}</div>
       ${m.phone?`<div class="meta"><span class="sel num">${esc(m.phone)}</span> <button type="button" class="copy" data-copy="${esc(m.phone)}">${esc(L.copy)}</button></div>`:""}
       ${isAdmin&&m.email?`<div class="meta">${esc(m.email)}</div>`:""}
       ${m.joined?`<div class="meta">${esc(L.joined)} ${esc(fdate(m.joined))}</div>`:""}</div>
-      <div style="text-align:right"><div class="amt in">${esc(tsh(mt.all))}</div><div class="meta">${esc(L.yearTotal)}: <span class="num">${esc(tsh(mt.yr))}</span></div></div></div>`}).join("")}</div>`:empty(L.emptyMembers)}</div>`;
+      <div style="text-align:right"><div class="amt in">${esc(tsh(mt.all))}</div><div class="meta">${esc(L.yearTotal)}: <span class="num">${esc(tsh(mt.yr))}</span></div></div>${depsBlock(m)}</div>`}).join("")}</div>`:empty(L.emptyMembers)}</div>`;
   }
   if(tab==="meetings"){const up=upcomingMeetings(),pa=pastMeetings();
     h=`<div class="sechead"><h2>${esc(L.meetings)}</h2>${isAdmin?addBtn("meeting",L.newMeeting):""}</div>
@@ -599,6 +627,8 @@ function run(p){p.then(()=>{}).catch(writeErr)}
 form.addEventListener("submit",ev=>{ev.preventDefault();if(!db||!formCtx)return;const fd=new FormData(form);
   // simple required-field check
   for(const el of form.querySelectorAll("[required]")){if(!String(el.value||"").trim()){el.focus();$("f-err").textContent="✱ "+(el.labels&&el.labels[0]?el.labels[0].textContent:"");return}}
+  if(formCtx.key==="deps"){const dep={};for(const [k] of DEP_FIELDS)dep[k]=String(fd.get(k)??"").trim();
+    sheet.close();toast(t().saved);run(updateDoc(doc(db,"members",formCtx.memberId),{dependents:dep,updatedAt:new Date().toISOString()}));return}
   if(formCtx.key==="offer"){const r=S.requests.find(x=>x.id===formCtx.reqId);if(!r)return;
     const resp=[...(Array.isArray(r.responses)?r.responses:[]),{memberId:String(fd.get("memberId")||myMemberId()||""),text:String(fd.get("text")||"").trim(),date:today(),by:me.uid}];
     sheet.close();toast(t().saved);run(updateDoc(doc(db,"requests",r.id),{responses:resp}));return}
@@ -651,13 +681,14 @@ $("accountbtn").onclick=openAccount;
 function activate(el){
   if(el.dataset.act){openForm(el.dataset.act);return true}
   if(el.dataset.offer){openOffer(el.dataset.offer);return true}
+  if(el.dataset.deps){openDepsForm(el.dataset.deps);return true}
   if(el.dataset.copy!==undefined){const txt=el.dataset.copy;try{navigator.clipboard.writeText(txt).then(()=>toast(t().copied),()=>{})}catch(_){}return true}
   if(el.dataset.edit){const[col,id]=el.dataset.edit.split(":");const d=S[col].find(x=>x.id===id);if(!d)return true;
     const key=col==="money"?(d.kind==="out"?"money-out":"money-in"):COL2SPEC[col];openForm(key,d);return true}
   return false}
 $("view").addEventListener("click",async e=>{
   if(e.target.closest("a.wa"))return;
-  const el=e.target.closest("[data-act],[data-offer],[data-copy],[data-edit]");if(el&&activate(el)){e.preventDefault();return}
+  const el=e.target.closest("[data-act],[data-offer],[data-deps],[data-copy],[data-edit]");if(el&&activate(el)){e.preventDefault();return}
   const id=e.target.id;const L=t();
   if(id==="a-switch"){gateMode=gateMode==="signin"?"signup":"signin";gateErr="";gateMsg="";render()}
   if(id==="a-forgot"){const em=lower($("a-email").value);if(!em){$("a-err").textContent=L.ae["auth/invalid-email"];return}
